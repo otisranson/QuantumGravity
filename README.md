@@ -45,6 +45,15 @@ number of links crossing its edge, not the number of qubits in its ring
 (`cd backend && .venv/bin/python horizon_entropy.py`). That resembles black hole entropy scaling
 with area, but it is common to locally entangled quantum states, not evidence of gravity.
 
+### Can space wire itself?
+
+`backend/self_wiring.py` drops the hand-drawn wiring: links start random and are strengthened by the
+mutual information they produce, within a fixed budget per qubit. On its own that gives no space,
+only a uniform blob or isolated pairs. Adding a pruning rule (drop a link when a third qubit explains
+it better) gives connected, low-dimensional networks, but classical stand-ins for the quantum state
+do the same, so the pruning is doing most of the work. The quantum version is more line-like at 10
+qubits (28 of 40 runs, against 12 of 40 for the best classical one) but not at 8.
+
 ## Run it
 
 Needs **Python 3.12+** and **Node.js 20.19+** (or 22.13+, or 24+) with npm.
