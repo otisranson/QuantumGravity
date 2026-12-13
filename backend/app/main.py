@@ -19,7 +19,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.baseline import classical_geometry
 from app.happy_code import quantum_geometry
-from app.models import GeometryRequest, GeometryResponse
+from app.models import GeometryRequest, GeometryResponse, VoidRequest, VoidResponse
+from app.voids import void_geometry
 
 app = FastAPI(title="Quantum Gravity POC")
 
@@ -39,3 +40,8 @@ def geometry(req: GeometryRequest) -> dict:
 @app.get("/api/baseline", response_model=GeometryResponse)
 def baseline(seed: int = 42) -> dict:
     return classical_geometry(seed)
+
+
+@app.post("/api/voids", response_model=VoidResponse)
+def voids(req: VoidRequest) -> dict:
+    return void_geometry(req.strength, req.bridge, req.scrambled)

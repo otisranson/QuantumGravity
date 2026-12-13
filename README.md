@@ -31,6 +31,20 @@ perfect-tensor code.
 Because neighboring edges share qubits and the `CX` gates close the ring, moving a single slider
 can change the entropies all the way around. That's a property of the circuit, not a bug.
 
+### Space between voids
+
+A second view inverts the model. Two rings of four qubits are horizons with nothing inside, and
+six more qubits form the space between them. Distance isn't placed by hand: it is read off the
+mutual information between qubits, so strongly correlated means close. Weakening the bridge in the
+middle stretches space until the two sides disconnect. A scrambled (random) state is the control:
+much more entangled, but with no geometry at all.
+
+The voids being empty, the wiring, and the distance rule are assumptions. That the space tears when
+the bridge is cut follows directly from them. A less direct result: a void's entropy tracks the
+number of links crossing its edge, not the number of qubits in its ring
+(`cd backend && .venv/bin/python horizon_entropy.py`). That resembles black hole entropy scaling
+with area, but it is common to locally entangled quantum states, not evidence of gravity.
+
 ## Run it
 
 Needs **Python 3.12+** and **Node.js 20.19+** (or 22.13+, or 24+) with npm.
@@ -47,8 +61,9 @@ FastAPI backend (port 8000) and the Vite dev server.
 
 - `backend/app/happy_code.py`: the circuit, the entropies, and the entropy-to-geometry mapping
 - `backend/app/baseline.py`: the classical random baseline
-- `backend/app/main.py`: the API, `POST /api/geometry` (six strengths in `[0, 1]`) and
-  `GET /api/baseline?seed=42`
+- `backend/app/voids.py`: the two-void model
+- `backend/app/main.py`: the API, `POST /api/geometry` (six strengths in `[0, 1]`),
+  `GET /api/baseline?seed=42`, and `POST /api/voids`
 - `frontend/`: the React + D3 app
 
 ## Linting
