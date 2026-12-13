@@ -14,27 +14,24 @@
 
 """A toy HaPPY-code-inspired model of emergent bulk geometry.
 
-Six qubits sit on a boundary circle. Adjacent boundary qubits are entangled
-by a tunable RY-then-CX gate pair, so the "entanglement strength" of each
-ring edge is a real, continuous circuit parameter. From the resulting
-6-qubit state we compute genuine von Neumann entanglement entropies (via
-partial trace, not an approximation), and use a simplified
-Ryu-Takayanagi-style rule -- more boundary entanglement pushes the
-corresponding bulk point outward, toward the boundary, echoing the RT area
-law's own direction (more entropy, a larger minimal surface); weak
-entanglement leaves that point pulled inward toward the center -- to derive
-a deformable bulk geometry.
+Six qubits sit on a boundary circle. Each ring edge has one RXX gate joining its
+two qubits, and the slider for that edge sets the gate's angle. From the
+resulting 6-qubit state we compute genuine von Neumann entanglement entropies
+(via partial trace, not an approximation).
+
+Two things are drawn from them. An edge's brightness is the mutual information
+of its two qubits, I = S(i) + S(j) - S(i,j): how much that pair shares with each
+other. A bulk point's radius follows its qubit's entropy, with a simplified
+Ryu-Takayanagi-style rule: more entanglement pushes it outward, toward the
+boundary, echoing the RT area law's own direction (more entropy, a larger
+minimal surface).
 
 This is an explicit toy model: a real quantum circuit and real entropies,
 but a simplified geometric mapping, not an exact minimal-surface
 computation or a rigorous HaPPY perfect-tensor code.
 
-Note on a real, verified quirk of this circuit: because CX(i, i+1) fires on
-every ring edge regardless of that edge's own strength, and boundary qubits
-are shared between adjacent edges, entanglement can propagate all the way
-around the ring from a single slider. That's not a bug -- it's a genuine
-consequence of the shared-qubit ring topology, and a fitting echo of
-AdS/CFT non-locality.
+Raising one edge slightly dims its neighbors. That's real: a qubit has limited
+entanglement to share (monogamy), and each one sits on two edges.
 """
 
 import math
@@ -44,17 +41,23 @@ from qiskit.quantum_info import Statevector, entropy, partial_trace
 
 NUM_QUBITS = 6
 
-S_MAX = 1.0
-"""Max single-qubit von Neumann entropy, in bits. Normalizes bulk radius.
+THETA_MAX = math.pi / 4
+"""RXX angle at full strength. Much beyond this, neighboring edges compete so
+hard that raising every slider together makes the pairs share less, not more."""
 
-Radius scales with S_i / S_MAX, so more entanglement pushes the bulk node
-outward (toward the boundary) and weak entanglement leaves it near the
-center -- the same direction the RT area law relates entropy to surface
-area, not a literal area computation.
+
+def _binary_entropy(p: float) -> float:
+    return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
+
+
+S_MAX = _binary_entropy((1 + math.cos(THETA_MAX) ** 2) / 2)
+"""Max single-qubit entropy, in bits: both of the qubit's edges at full strength (about 0.81).
+
+Normalizes bulk radius, so the bulk reaches the boundary when every slider is at 1.
 """
 
-S_EDGE_MAX = 2.0
-"""Max two-qubit block entropy, in bits (verified numerically, not 1.0). Used only for edge visual scaling."""
+MI_EDGE_MAX = 2 * _binary_entropy((1 + math.cos(THETA_MAX)) / 2)
+"""Max mutual information of an edge, in bits: that edge at full strength, its neighbors at 0 (about 1.20)."""
 
 R_MAX = 200.0
 """Boundary circle radius in px; also the max bulk node radius."""
@@ -75,14 +78,12 @@ def build_circuit(strengths: list[float]) -> QuantumCircuit:
     """Build the 6-qubit boundary ring circuit for the given per-edge strengths in [0, 1]."""
     qc = QuantumCircuit(NUM_QUBITS)
     for i, strength in enumerate(strengths):
-        theta = strength * (math.pi / 2)
-        qc.ry(theta, i)
-        qc.cx(i, (i + 1) % NUM_QUBITS)
+        qc.rxx(strength * THETA_MAX, i, (i + 1) % NUM_QUBITS)
     return qc
 
 
-def compute_entropies(qc: QuantumCircuit) -> tuple[list[float], list[float]]:
-    """Return (S_i x6, S_edge_i x6): single-qubit and adjacent-pair entanglement entropies."""
+def compute_entanglement(qc: QuantumCircuit) -> tuple[list[float], list[float]]:
+    """Return (S_i x6, I_edge_i x6): single-qubit entropies and each edge's mutual information."""
     state = Statevector.from_instruction(qc)
 
     single = []
@@ -96,13 +97,13 @@ def compute_entropies(qc: QuantumCircuit) -> tuple[list[float], list[float]]:
         j = (i + 1) % NUM_QUBITS
         trace_out = [q for q in range(NUM_QUBITS) if q not in (i, j)]
         reduced = partial_trace(state, trace_out)
-        edges.append(_clean(entropy(reduced, base=2)))
+        edges.append(max(0.0, single[i] + single[j] - float(entropy(reduced, base=2))))
 
     return single, edges
 
 
-def layout_geometry(single_entropies: list[float], edge_entropies: list[float]) -> dict:
-    """Turn per-qubit and per-edge entropies into boundary/bulk node and edge coordinates.
+def layout_geometry(single_entropies: list[float], edge_information: list[float]) -> dict:
+    """Turn per-qubit entropies and per-edge mutual information into boundary/bulk node and edge coordinates.
 
     Pure function (no Qiskit dependency) so both the quantum path and the
     classical random-graph baseline can share the exact same geometric mapping.
@@ -125,7 +126,7 @@ def layout_geometry(single_entropies: list[float], edge_entropies: list[float]) 
         bulk_nodes.append({"index": i, "angle": angle, "x": ix, "y": iy, "radius": radius})
 
     boundary_edges = [
-        {"index": i, "source": i, "target": (i + 1) % NUM_QUBITS, "entropy": edge_entropies[i]}
+        {"index": i, "source": i, "target": (i + 1) % NUM_QUBITS, "mutual_information": edge_information[i]}
         for i in range(NUM_QUBITS)
     ]
     bulk_edges = [
@@ -143,5 +144,5 @@ def layout_geometry(single_entropies: list[float], edge_entropies: list[float]) 
 def quantum_geometry(strengths: list[float]) -> dict:
     """Build the ring circuit, compute real entanglement entropies, and derive bulk geometry."""
     qc = build_circuit(strengths)
-    single, edges = compute_entropies(qc)
+    single, edges = compute_entanglement(qc)
     return layout_geometry(single, edges)

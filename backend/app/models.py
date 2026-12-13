@@ -42,7 +42,7 @@ class BoundaryEdge(BaseModel):
     index: int
     source: int
     target: int
-    entropy: float
+    mutual_information: float
 
 
 class BulkNode(BaseModel):

@@ -23,11 +23,11 @@ math itself.
 
 import numpy as np
 
-from app.happy_code import NUM_QUBITS, S_EDGE_MAX, S_MAX, layout_geometry
+from app.happy_code import MI_EDGE_MAX, NUM_QUBITS, S_MAX, layout_geometry
 
 
 def classical_geometry(seed: int) -> dict:
     rng = np.random.default_rng(seed)
     single = rng.uniform(0, S_MAX, size=NUM_QUBITS).tolist()
-    edges = rng.uniform(0, S_EDGE_MAX, size=NUM_QUBITS).tolist()
+    edges = rng.uniform(0, MI_EDGE_MAX, size=NUM_QUBITS).tolist()
     return layout_geometry(single, edges)

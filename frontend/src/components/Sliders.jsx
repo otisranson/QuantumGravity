@@ -3,8 +3,8 @@ export default function Sliders({ strengths, onChange, disabled }) {
     <div className="sliders" aria-disabled={disabled}>
       <h2>Entanglement strength</h2>
       <p className="sliders-hint">
-        One slider per ring edge. Because boundary qubits are shared between
-        adjacent edges, a change can ripple around the whole ring.
+        One slider per ring edge. Raising one brightens its edge and slightly dims
+        the edges beside it, because each qubit has limited entanglement to share.
       </p>
       {strengths.map((value, i) => (
         <label className="slider-row" key={i}>

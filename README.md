@@ -28,8 +28,10 @@ This is an explicit toy model: a real (simulated) quantum circuit and real entro
 simplified geometric mapping, not an exact minimal-surface computation or a rigorous HaPPY
 perfect-tensor code.
 
-Because neighboring edges share qubits and the `CX` gates close the ring, moving a single slider
-can change the entropies all the way around. That's a property of the circuit, not a bug.
+Each edge's brightness is the mutual information of its two qubits: how much they share with each
+other. Raising a slider always brightens its own edge and slightly dims the ones beside it, because a
+qubit has limited entanglement to share. So an edge is brightest when its neighbors are low, and all
+six at full strength look dimmer than one alone.
 
 ## Run it
 
