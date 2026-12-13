@@ -14,7 +14,7 @@
 
 """Pydantic request/response schemas for the geometry API."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import BaseModel, Field
 
@@ -42,7 +42,7 @@ class BoundaryEdge(BaseModel):
     index: int
     source: int
     target: int
-    entropy: float
+    mutual_information: float
 
 
 class BulkNode(BaseModel):
@@ -63,34 +63,3 @@ class GeometryResponse(BaseModel):
     boundary_edges: list[BoundaryEdge]
     bulk_nodes: list[BulkNode]
     bulk_edges: list[BulkEdge]
-
-
-class VoidRequest(BaseModel):
-    strength: float = Field(ge=0, le=1)
-    bridge: float = Field(ge=0, le=1)
-    scrambled: bool = False
-
-
-class VoidNode(BaseModel):
-    index: int
-    kind: Literal["void_a", "void_b", "space"]
-    x: float
-    y: float
-    entropy: float
-
-
-class VoidLink(BaseModel):
-    source: int
-    target: int
-    mutual_information: float
-
-
-class VoidResponse(BaseModel):
-    nodes: list[VoidNode]
-    links: list[VoidLink]
-    void_distance: float | None
-    void_entropy_a: float
-    void_entropy_b: float
-    void_mutual_information: float
-    bridge_entropy: float
-    stress: float

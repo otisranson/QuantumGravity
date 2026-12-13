@@ -20,8 +20,8 @@ export default function Legend() {
         <li>
           <span className="legend-swatch legend-line" aria-hidden="true" />
           <div>
-            <strong>Entanglement entropy</strong>
-            <span>Edge glow and thickness — more entangled boundary pairs shine brighter.</span>
+            <strong>Shared information</strong>
+            <span>Edge glow and thickness: how strongly two neighbors are linked to each other.</span>
           </div>
         </li>
       </ul>

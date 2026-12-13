@@ -28,31 +28,10 @@ This is an explicit toy model: a real (simulated) quantum circuit and real entro
 simplified geometric mapping, not an exact minimal-surface computation or a rigorous HaPPY
 perfect-tensor code.
 
-Because neighboring edges share qubits and the `CX` gates close the ring, moving a single slider
-can change the entropies all the way around. That's a property of the circuit, not a bug.
-
-### Space between voids
-
-A second view inverts the model. Two rings of four qubits are horizons with nothing inside, and
-six more qubits form the space between them. Distance isn't placed by hand: it is read off the
-mutual information between qubits, so strongly correlated means close. Weakening the bridge in the
-middle stretches space until the two sides disconnect. A scrambled (random) state is the control:
-much more entangled, but with no geometry at all.
-
-The voids being empty, the wiring, and the distance rule are assumptions. That the space tears when
-the bridge is cut follows directly from them. A less direct result: a void's entropy tracks the
-number of links crossing its edge, not the number of qubits in its ring
-(`cd backend && .venv/bin/python horizon_entropy.py`). That resembles black hole entropy scaling
-with area, but it is common to locally entangled quantum states, not evidence of gravity.
-
-### Can space wire itself?
-
-`backend/self_wiring.py` drops the hand-drawn wiring: links start random and are strengthened by the
-mutual information they produce, within a fixed budget per qubit. On its own that gives no space,
-only a uniform blob or isolated pairs. Adding a pruning rule (drop a link when a third qubit explains
-it better) gives connected, low-dimensional networks, but classical stand-ins for the quantum state
-do the same, so the pruning is doing most of the work. The quantum version is more line-like at 10
-qubits (28 of 40 runs, against 12 of 40 for the best classical one) but not at 8.
+Each edge's brightness is the mutual information of its two qubits: how much they share with each
+other. Raising a slider always brightens its own edge and slightly dims the ones beside it, because a
+qubit has limited entanglement to share. So an edge is brightest when its neighbors are low, and all
+six at full strength look dimmer than one alone.
 
 ## Run it
 
@@ -70,9 +49,8 @@ FastAPI backend (port 8000) and the Vite dev server.
 
 - `backend/app/happy_code.py`: the circuit, the entropies, and the entropy-to-geometry mapping
 - `backend/app/baseline.py`: the classical random baseline
-- `backend/app/voids.py`: the two-void model
-- `backend/app/main.py`: the API, `POST /api/geometry` (six strengths in `[0, 1]`),
-  `GET /api/baseline?seed=42`, and `POST /api/voids`
+- `backend/app/main.py`: the API, `POST /api/geometry` (six strengths in `[0, 1]`) and
+  `GET /api/baseline?seed=42`
 - `frontend/`: the React + D3 app
 
 ## Linting

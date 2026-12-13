@@ -1,20 +1,20 @@
 import * as d3 from "d3";
-import { S_EDGE_MAX } from "../constants.js";
+import { MI_EDGE_MAX } from "../constants.js";
 
 const WIDTH = 520;
 const HEIGHT = 520;
 const TRANSITION_MS = 500;
 
 // Sequential blue ramp (dataviz skill), reversed for a dark surface: low
-// entropy recedes toward the dark background, high entropy glows outward.
+// mutual information recedes toward the dark background, high glows.
 const edgeColor = d3
   .scaleLinear()
-  .domain([0, S_EDGE_MAX / 3, (2 * S_EDGE_MAX) / 3, S_EDGE_MAX])
+  .domain([0, MI_EDGE_MAX / 3, (2 * MI_EDGE_MAX) / 3, MI_EDGE_MAX])
   .range(["#0d366b", "#256abf", "#6da7ec", "#cde2fb"])
   .interpolate(d3.interpolateRgb)
   .clamp(true);
 
-const edgeWidth = d3.scaleLinear().domain([0, S_EDGE_MAX]).range([1.5, 6]).clamp(true);
+const edgeWidth = d3.scaleLinear().domain([0, MI_EDGE_MAX]).range([1.5, 6]).clamp(true);
 
 const bulkPolygonLine = d3
   .line()
@@ -102,7 +102,7 @@ export function renderGeometry(svgEl, geometry, handlers = {}) {
     y1: bNodes[e.source].y,
     x2: bNodes[e.target].x,
     y2: bNodes[e.target].y,
-    entropy: e.entropy,
+    shared: e.mutual_information,
   }));
   scene
     .select("g.boundary-edges")
@@ -116,8 +116,8 @@ export function renderGeometry(svgEl, geometry, handlers = {}) {
         .attr("y1", (d) => d.y1)
         .attr("x2", (d) => d.x2)
         .attr("y2", (d) => d.y2)
-        .attr("stroke", (d) => edgeColor(d.entropy))
-        .attr("stroke-width", (d) => edgeWidth(d.entropy)),
+        .attr("stroke", (d) => edgeColor(d.shared))
+        .attr("stroke-width", (d) => edgeWidth(d.shared)),
     )
     .transition()
     .duration(TRANSITION_MS)
@@ -125,8 +125,8 @@ export function renderGeometry(svgEl, geometry, handlers = {}) {
     .attr("y1", (d) => d.y1)
     .attr("x2", (d) => d.x2)
     .attr("y2", (d) => d.y2)
-    .attr("stroke", (d) => edgeColor(d.entropy))
-    .attr("stroke-width", (d) => edgeWidth(d.entropy));
+    .attr("stroke", (d) => edgeColor(d.shared))
+    .attr("stroke-width", (d) => edgeWidth(d.shared));
 
   scene
     .select("g.bulk-nodes")
